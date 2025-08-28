@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini WhatsApp</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f0f0f0; }
+    #chat { height: 80vh; overflow-y: auto; padding: 10px; border: 1px solid #ccc; background: #e5ddd5; }
+    #form { display: flex; gap: 8px; padding: 10px; background: #fff; }
+    #input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 20px; outline: none; }
+    button { padding: 10px 16px; border: none; background: #0084ff; color: #fff; border-radius: 20px; cursor: pointer; }
+    .msg { max-width: 70%; margin: 6px 0; padding: 10px 12px; border-radius: 12px; clear: both; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,.1); }
+    .me { background: #0084ff; color: #fff; margin-left: auto; text-align: right; border-bottom-right-radius: 4px; }
+    .other { background: #fff; color: #111; margin-right: auto; text-align: left; border-bottom-left-radius: 4px; }
+    .user { font-size: 12px; opacity: .8; display: block; margin-bottom: 4px; }
+    h2 { text-align: center; margin: 0; padding: 10px; background: #075e54; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>Mini WhatsApp</h2>
+  <div id="chat"></div>
+  <form id="form">
+    <input id="input" autocomplete="off" placeholder="Digite sua mensagem..." />
+    <button type="submit">Enviar</button>
+  </form>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let myUsername = null;
+
+    socket.on("username", (nome) => {
+      myUsername = nome;
+    });
+
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const chat = document.getElementById("chat");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      socket.emit("chat message", text);
+      input.value = "";
+      input.focus();
+    });
+
+    socket.on("chat message", (msg) => {
+      const item = document.createElement("div");
+      item.classList.add("msg");
+      if (msg.user === myUsername) {
+        item.classList.add("me");
+        item.innerHTML = `<span class="user">Você</span>${msg.text}`;
+      } else {
+        item.classList.add("other");
+        item.innerHTML = `<span class="user">${msg.user}</span>${msg.text}`;
+      }
+      chat.appendChild(item);
+      chat.scrollTop = chat.scrollHeight;
+    });
+  </script>
+</body>
+</html>
